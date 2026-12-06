@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Activity, House, TrendingUp, Users } from 'lucide-react';
 import AnalyticsChart from './components/AnalyticsChart';
 import BatchCard from './components/BatchCard';
@@ -13,14 +14,25 @@ const iconMap = {
   users: Users,
 };
 
+const sidebarItems = ['Dashboard', 'Houses', 'Logs', 'Workers', 'Vet'];
+
 export default function App() {
+  const [activeNav, setActiveNav] = useState('Dashboard');
+  const [selectedLanguage, setSelectedLanguage] = useState('ไทย');
+  const [showAllBatches, setShowAllBatches] = useState(false);
+
+  const visibleBatches = showAllBatches ? batchCards : batchCards.slice(0, 3);
+
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 grid gap-4 lg:grid-cols-[220px_1fr]">
-          <Sidebar />
+          <Sidebar items={sidebarItems} activeItem={activeNav} onSelect={setActiveNav} />
           <div>
-            <Navbar />
+            <Navbar
+              activeLanguage={selectedLanguage}
+              onLanguageChange={setSelectedLanguage}
+            />
 
             <section className="mb-6 grid gap-4 md:grid-cols-4">
               {summaryCards.map(({ label, value, icon }) => {
@@ -65,10 +77,16 @@ export default function App() {
             <section className="mt-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-slate-900">Batch Overview</h3>
-                <button className="rounded-full bg-slate-900 px-3 py-2 text-sm text-white">View all</button>
+                <button
+                  type="button"
+                  onClick={() => setShowAllBatches((current) => !current)}
+                  className="rounded-full bg-slate-900 px-3 py-2 text-sm text-white"
+                >
+                  {showAllBatches ? 'Show less' : 'View all'}
+                </button>
               </div>
               <div className="grid gap-4 md:grid-cols-3">
-                {batchCards.map((batch) => (
+                {visibleBatches.map((batch) => (
                   <BatchCard key={batch.name} batch={batch} />
                 ))}
               </div>
